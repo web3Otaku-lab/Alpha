@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ALPHA — share what you know</title>
+<style>
+  /* ---------- Design tokens ---------- */
+  :root {
+    --bg: #0a0b0f;
+    --bg-soft: #12141b;
+    --card: #161923;
+    --card-hover: #1b1f2b;
+    --border: #262b3a;
+    --text: #eef1f7;
+    --muted: #8b93a7;
+    --accent: #b7ff3c;
+    --accent-dim: #8fd12e;
+    --accent-ink: #10130a;
+    --danger: #ff5c7a;
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10, 11, 15, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1100px; margin: 0 auto;
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 20px; letter-spacing: 3px;
+  }
+  .logo .gem {
+    width: 22px; height: 22px; transform: rotate(45deg);
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    border-radius: 5px;
+    box-shadow: 0 0 18px rgba(183, 255, 60, 0.45);
+  }
+  .logo span { color: var(--accent); }
+  .stats { display: flex; gap: 18px; font-size: 13px; color: var(--muted); }
+  .stats b { color: var(--text); font-size: 15px; display: block; text-align: center; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    max-width: 1100px; margin: 0 auto;
+    padding: 44px 20px 28px;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 800; letter-spacing: -1.5px; line-height: 1.1;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), #7df0ff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p { color: var(--muted); margin-top: 10px; max-width: 560px; font-size: 17px; }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 1100px; margin: 0 auto;
+    padding: 10px 20px 70px;
+    display: grid; grid-template-columns: 340px 1fr; gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .compose { position: static !important; }
+    .stats { display: none; }
+  }
+
+  /* ---------- Compose card ---------- */
+  .compose {
+    position: sticky; top: 76px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .compose h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 4px; }
+  .compose .hint { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 14.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent-dim); }
+  textarea { resize: vertical; min-height: 110px; }
+  .counter { font-size: 11px; color: var(--muted); text-align: right; margin-top: 3px; }
+  .btn-post {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    color: var(--accent-ink);
+    border: none; border-radius: 9px;
+    padding: 12px; font-size: 15px; font-weight: 800; letter-spacing: 0.5px;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .btn-post:hover { box-shadow: 0 4px 22px rgba(183, 255, 60, 0.35); }
+  .btn-post:active { transform: scale(0.98); }
+  .btn-post:disabled { opacity: 0.6; cursor: wait; }
+  .form-error { color: var(--danger); font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+  /* ---------- Feed controls ---------- */
+  .feed-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 4px; }
+  .feed-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .search { flex: 1; min-width: 180px; }
+  .sort-group { display: flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+  .sort-group button {
+    background: transparent; border: none; color: var(--muted);
+    padding: 9px 14px; font-size: 13px; font-weight: 600;
+  }
+  .sort-group button.active { background: var(--card-hover); color: var(--accent); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    color: var(--muted); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 600;
+    transition: all 0.15s;
+  }
+  .chip:hover { color: var(--text); border-color: var(--muted); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  /* ---------- Post cards ---------- */
+  .feed { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+  .post {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: background 0.15s, border-color 0.15s;
+    animation: rise 0.3s ease both;
+  }
+  .post:hover { background: var(--card-hover); border-color: #323950; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .post-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: #0a0b0f; flex-shrink: 0;
+  }
+  .post-meta .author { color: var(--text); font-weight: 700; }
+  .badge {
+    margin-left: auto;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+    background: rgba(183, 255, 60, 0.12); color: var(--accent);
+    border: 1px solid rgba(183, 255, 60, 0.3);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .post h3 { font-size: 18px; margin: 12px 0 6px; letter-spacing: -0.3px; }
+  .post .body { color: #c3c9d8; font-size: 15px; white-space: pre-wrap; }
+  .post-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .like-btn {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    color: var(--muted); border-radius: 999px;
+    padding: 7px 15px; font-size: 13.5px; font-weight: 700;
+    transition: all 0.15s;
+  }
+  .like-btn:hover { border-color: var(--danger); color: var(--danger); }
+  .like-btn.liked { background: rgba(255, 92, 122, 0.12); border-color: var(--danger); color: var(--danger); }
+  .like-btn:active { transform: scale(1.08); }
+
+  .empty {
+    text-align: center; padding: 50px 20px; color: var(--muted);
+    border: 1px dashed var(--border); border-radius: var(--radius);
+  }
+  .empty .big { font-size: 34px; margin-bottom: 8px; }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--accent); color: var(--accent-ink);
+    padding: 12px 22px; border-radius: 999px;
+    font-weight: 800; font-size: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+    z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.error { background: var(--danger); color: #fff; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    text-align: center; padding: 26px 20px;
+    color: var(--muted); font-size: 13px;
+  }
+  footer b { color: var(--accent); letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><div class="gem"></div>ALP<span>HA</span></div>
+    <div class="stats">
+      <div><b id="stat-posts">0</b>alphas shared</div>
+      <div><b id="stat-likes">0</b>upvotes</div>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Everyone's got <em>alpha</em>.<br />Most people keep it.</h1>
+  <p>Drop what you know — the trick, the shortcut, the thing that gave you an edge. One post, no account, no noise.</p>
+</section>
+
+<main class="layout">
+
+  <!-- ============ Post composer ============ -->
+  <aside class="compose">
+    <h2>◆ Drop an alpha</h2>
+    <p class="hint">Short, specific, and useful beats long and vague.</p>
+    <form id="post-form">
+      <div class="field">
+        <label for="author">YOUR NAME (OPTIONAL)</label>
+        <input id="author" maxlength="40" placeholder="e.g. kemi" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="title">TITLE</label>
+        <input id="title" maxlength="140" placeholder="The alpha in one line..." required />
+      </div>
+      <div class="field">
+        <label for="category">CATEGORY</label>
+        <select id="category">
+          <option>Crypto</option>
+          <option>Finance</option>
+          <option>Tech</option>
+          <option>Business</option>
+          <option>Career</option>
+          <option>Life</option>
+          <option>Health</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="body">THE ALPHA</label>
+        <textarea id="body" maxlength="3000" placeholder="What's the thing most people don't know?" required></textarea>
+        <div class="counter"><span id="count">0</span>/3000</div>
+      </div>
+      <button type="submit" class="btn-post" id="submit-btn">SHARE IT →</button>
+      <div class="form-error" id="form-error"></div>
+    </form>
+  </aside>
+
+  <!-- ============ Feed ============ -->
+  <section>
+    <div class="feed-head">
+      <div class="feed-row">
+        <input class="search" id="search" placeholder="🔍  Search alphas..." autocomplete="off" />
+        <div class="sort-group">
+          <button data-sort="new" class="active">Newest</button>
+          <button data-sort="top">Top</button>
+        </div>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="Crypto">Crypto</button>
+        <button class="chip" data-cat="Finance">Finance</button>
+        <button class="chip" data-cat="Tech">Tech</button>
+        <button class="chip" data-cat="Business">Business</button>
+        <button class="chip" data-cat="Career">Career</button>
+        <button class="chip" data-cat="Life">Life</button>
+        <button class="chip" data-cat="Health">Health</button>
+        <button class="chip" data-cat="Other">Other</button>
+      </div>
+    </div>
+
+    <div class="feed" id="feed">
+      <div class="empty">Loading the alpha...</div>
+    </div>
+  </section>
+</main>
+
+<footer><b>ALPHA</b> — a place to share what you know. Built with care, no tracking.</footer>
+
+<div id="toast"></div>
+
+<script>
+  // =========================================================
+  //  Everything below is the "brain" of the page:
+  //  it loads posts, renders them, and handles your actions.
+  // =========================================================
+
+  const $ = (sel) => document.querySelector(sel);
+
+  let posts = [];            // all posts from the server
+  let activeCategory = 'All';
+  let sortBy = 'new';
+  let liked = new Set();     // posts you liked this session (browser remembers)
+  try { liked = new Set(JSON.parse(localStorage.getItem('alpha_likes') || '[]')); } catch {}
+
+  // ---------- helpers ----------
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+  }
+
+  function timeAgo(ts) {
+    const s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return 'just now';
+    const m = Math.floor(s / 60); if (m < 60) return m + 'm ago';
+    const h = Math.floor(m / 60); if (h < 24) return h + 'h ago';
+    const d = Math.floor(h / 24); if (d < 7) return d + 'd ago';
+    return new Date(ts).toLocaleDateString();
+  }
+
+  const AVATAR_COLORS = ['#b7ff3c', '#7df0ff', '#ff9d5c', '#c792ea', '#f78ca0', '#82e0ff', '#ffd866'];
+  function avatarColor(name) {
+    let h = 0;
+    for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return AVATAR_COLORS[h % AVATAR_COLORS.length];
+  }
+
+  function toast(msg, isError = false) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.toggle('error', isError);
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ---------- render ----------
+  function render() {
+    const q = $('#search').value.trim().toLowerCase();
+    let list = posts.filter((p) => {
+      const catOk = activeCategory === 'All' || p.category === activeCategory;
+      const qOk = !q || (p.title + ' ' + p.body + ' ' + p.author).toLowerCase().includes(q);
+      return catOk && qOk;
+    });
+    list.sort((a, b) => sortBy === 'top' ? b.likes - a.likes : b.createdAt - a.createdAt);
+
+    $('#stat-posts').textContent = posts.length;
+    $('#stat-likes').textContent = posts.reduce((n, p) => n + p.likes, 0);
+
+    const feed = $('#feed');
+    if (!list.length) {
+      feed.innerHTML = '<div class="empty"><div class="big">🕵️</div>No alpha here yet — be the first to drop one.</div>';
+      return;
+    }
+
+    feed.innerHTML = list.map((p) => {
+      const isLiked = liked.has(p.id);
+      const initial = (p.author || '?')[0].toUpperCase();
+      return `
+        <article class="post" data-id="${esc(p.id)}">
+          <div class="post-meta">
+            <div class="avatar" style="background:${avatarColor(p.author)}">${esc(initial)}</div>
+            <span class="author">@${esc(p.author)}</span>
+            <span>· ${timeAgo(p.createdAt)}</span>
+            <span class="badge">${esc(p.category)}</span>
+          </div>
+          <h3>${esc(p.title)}</h3>
+          <div class="body">${esc(p.body)}</div>
+          <div class="post-actions">
+            <button class="like-btn ${isLiked ? 'liked' : ''}" data-like="${esc(p.id)}">
+              ${isLiked ? '♥' : '♡'} <span>${p.likes}</span>
+            </button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  // ---------- talk to the server ----------
+  async function loadPosts() {
+    try {
+      const res = await fetch('/api/posts');
+      posts = await res.json();
+      render();
+    } catch {
+      $('#feed').innerHTML = '<div class="empty">⚠️ Could not load posts. Is the server running?</div>';
+    }
+  }
+
+  async function likePost(id) {
+    const post = posts.find((p) => p.id === id);
+    if (!post) return;
+    const has = liked.has(id);
+    // optimistic update (feels instant), then sync with server
+    post.likes += has ? -1 : 1;
+    if (has) liked.delete(id); else liked.add(id);
+    try {
+      localStorage.setItem('alpha_likes', JSON.stringify([...liked]));
+    } catch {}
+    render();
+    if (!has) {
+      // server only counts +1 likes; send one when liking
+      try { await fetch(`/api/posts/${id}/like`, { method: 'POST' }); } catch {}
+    }
+  }
+
+  // ---------- events ----------
+  $('#feed').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-like]');
+    if (btn) likePost(btn.dataset.like);
+  });
+
+  $('#search').addEventListener('input', render);
+
+  $('#chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    activeCategory = chip.dataset.cat;
+    document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+    render();
+  });
+
+  document.querySelector('.sort-group').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    sortBy = btn.dataset.sort;
+    document.querySelectorAll('.sort-group button').forEach((b) => b.classList.toggle('active', b === btn));
+    render();
+  });
+
+  $('#body').addEventListener('input', () => {
+    $('#count').textContent = $('#body').value.length;
+  });
+
+  $('#post-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('#submit-btn');
+    const errBox = $('#form-error');
+    errBox.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'POSTING...';
+
+    try {
+      const res = await fetch('/api/posts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author: $('#author').value.trim(),
+          title: $('#title').value.trim(),
+          category: $('#category').value,
+          body: $('#body').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+
+      // reset form and refresh feed
+      $('#title').value = '';
+      $('#body').value = '';
+      $('#count').textContent = '0';
+      await loadPosts();
+      toast('Alpha dropped! 🔥');
+    } catch (err) {
+      errBox.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'SHARE IT →';
+    }
+  });
+
+  // ---------- start ----------
+  loadPosts();
+</script>
+</body>
+</html>

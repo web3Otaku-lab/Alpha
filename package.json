@@ -1,0 +1,13 @@
+{
+  "name": "alphas",
+  "version": "1.0.0",
+  "description": "A place where people come and share all kinds of alpha",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
